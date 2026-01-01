@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی کلمات متقاطع آرایه‌های ادبی - پایه ششم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            border-bottom: 5px solid #f1c40f;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #f1c40f;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 25px;
+            gap: 30px;
+        }
+        
+        .crossword-section {
+            flex: 1;
+            min-width: 500px;
+        }
+        
+        .instructions-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #f1c40f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #3498db;
+        }
+        
+        .crossword-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .crossword-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 3px;
+            margin: 0 auto;
+            max-width: 500px;
+            border: 3px solid #2c3e50;
+            background-color: #2c3e50;
+            padding: 3px;
+            border-radius: 5px;
+        }
+        
+        .cell {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background-color: white;
+            border: 1px solid #bdc3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            background-color: transparent;
+            outline: none;
+            text-transform: uppercase;
+            direction: ltr;
+        }
+        
+        .cell input:focus {
+            background-color: #e8f4fc;
+        }
+        
+        .cell.correct input {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .cell-number {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.7rem;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .cell.black {
+            background-color: #2c3e50;
+        }
+        
+        .clues-container {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .clues {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .clues {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .clue-category {
+            margin-bottom: 20px;
+        }
+        
+        .clue-category h4 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .clue-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            border-right: 4px solid #f1c40f;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .clue-number {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-left: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d68910;
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .hint-counter {
+            display: inline-block;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            text-align: center;
+            line-height: 24px;
+            font-size: 0.9rem;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+        
+        .instructions p {
+            margin-bottom: 15px;
+            padding-right: 10px;
+        }
+        
+        .instructions ul {
+            margin-right: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            padding-right: 10px;
+        }
+        
+        .instructions li i {
+            color: #2ecc71;
+            margin-left: 8px;
+        }
+        
+        .congratulations {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .congratulations-content {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.5s ease-out;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .congratulations h2 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .congratulations p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #34495e;
+        }
+        
+        .fireworks {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #f1c40f;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #ecf0f1;
+            margin-top: 20px;
+        }
+        
+        .word-definition {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #555;
+            background-color: #f8f9fa;
+            padding: 8px;
+            border-radius: 5px;
+            border-right: 3px solid #3498db;
+        }
+        
+        .araye-example {
+            font-style: italic;
+            color: #2c3e50;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-book-open"></i> بازی کلمات متقاطع آرایه‌های ادبی</h1>
+            <p class="subtitle">پایه ششم دبستان - فصل آرایه‌های ادبی</p>
+        </header>
+        
+        <div class="content">
+            <div class="crossword-section">
+                <h2 class="section-title"><i class="fas fa-th"></i> جدول کلمات متقاطع</h2>
+                <div class="crossword-container">
+                    <div class="crossword-grid" id="crosswordGrid">
+                        <!-- جدول 10x10 با جاوااسکریپت پر می‌شود -->
+                    </div>
+                </div>
+                
+                <div class="clues-container">
+                    <h2 class="section-title"><i class="fas fa-question-circle"></i> راهنمای جدول</h2>
+                    <div class="clues">
+                        <div class="clue-category">
+                            <h4><i class="fas fa-arrow-right"></i> کلمات افقی</h4>
+                            <div class="clue-item" data-word="تشبیه">
+                                <span class="clue-number">1</span> آوردن صفتی از مشبه‌به برای مشبه
+                                <div class="word-definition">مثال: "چشم‌هایش مانند دریا بود"</div>
+                            </div>
+                            <div class="clue-item" data-word="استعاره">
+                                <span class="clue-number">2</span> به کار بردن لفظی در غیر معنی اصلی خود به دلیل شباهت
+                                <div class="word-definition">مثال: "دست نوازشگر باران" (دست به جای باران)</div>
+                            </div>
+                            <div class="clue-item" data-word="مجاز">
+                                <span class="clue-number">3</span> به کار بردن لفظی در غیر معنی اصلی خود به دلیل علاقه
+                                <div class="word-definition">مثال: "دستگاه ریاست" (دستگاه به جای رئیس)</div>
+                            </div>
+                            <div class="clue-item" data-word="کنایه">
+                                <span class="clue-number">4</span> سخنی که دارای دو معنی قریب و بعید باشد
+                                <div class="word-definition">مثال: "دستش به دهانش نمی‌رسد" (کنایه از بی‌پولی)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="clue-category">
+                            <h4><i class="fas fa-arrow-down"></i> کلمات عمودی</h4>
+                            <div class="clue-item" data-word="مشبه">
+                                <span class="clue-number">5</span> در تشبیه، چیزی که به چیز دیگر مانند می‌شود
+                                <div class="word-definition">مثال: در "چشم‌هایش مانند دریا بود"، "چشم‌ها" مشبه است</div>
+                            </div>
+                            <div class="clue-item" data-word="مشبه‌به">
+                                <span class="clue-number">6</span> در تشبیه، چیزی که مشبه به آن مانند می‌شود
+                                <div class="word-definition">مثال: در "چشم‌هایش مانند دریا بود"، "دریا" مشبه‌به است</div>
+                            </div>
+                            <div class="clue-item" data-word="ادابه">
+                                <span class="clue-number">7</span> در استعاره، کلمه‌ای که برای چیز دیگری به کار می‌رود
+                                <div class="word-definition">مثال: در "دست نوازشگر باران"، "دست" ادابه است</div>
+                            </div>
+                            <div class="clue-item" data-word="مستعارله">
+                                <span class="clue-number">8</span> در استعاره، چیزی که ادابه به جای آن به کار رفته
+                                <div class="word-definition">مثال: در "دست نوازشگر باران"، "باران" مستعارله است</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="checkBtn">
+                        <i class="fas fa-check-circle"></i> بررسی پاسخ‌ها
+                    </button>
+                    <button class="btn btn-warning" id="hintBtn">
+                        <i class="fas fa-lightbulb"></i> دریافت راهنما
+                        <span class="hint-counter" id="hintCounter">3</span>
+                    </button>
+                    <button class="btn btn-success" id="resetBtn">
+                        <i class="fas fa-redo"></i> شروع مجدد
+                    </button>
+                </div>
+            </div>
+            
+            <div class="instructions-section">
+                <h2 class="section-title"><i class="fas fa-info-circle"></i> راهنمای بازی</h2>
+                <div class="instructions">
+                    <p>به بازی آموزشی آرایه‌های ادبی خوش آمدید! این بازی به شما کمک می‌کند تا چهار آرایه ادبی اصلی را به صورت تعاملی و سرگرم‌کننده یاد بگیرید.</p>
+                    
+                    <h4><i class="fas fa-play-circle"></i> نحوه بازی:</h4>
+                    <ul>
+                        <li><i class="fas fa-check"></i> جدول 10×10 دارای ۸ کلمه (۴ افقی و ۴ عمودی) است</li>
+                        <li><i class="fas fa-check"></i> هر کلمه مربوط به یکی از مفاهیم آرایه‌های ادبی است</li>
+                        <li><i class="fas fa-check"></i> با توجه به راهنمای هر کلمه، پاسخ صحیح را در خانه‌های جدول وارد کنید</li>
+                        <li><i class="fas fa-check"></i> پس از تکمیل جدول، دکمه "بررسی پاسخ‌ها" را بزنید</li>
+                        <li><i class="fas fa-check"></i> پاسخ‌های صحیح به رنگ سبز درمی‌آیند</li>
+                        <li><i class="fas fa-check"></i> در صورت نیاز می‌توانید از راهنما استفاده کنید (حداکثر ۳ بار)</li>
+                    </ul>
+                    
+                    <h4><i class="fas fa-book"></i> آرایه‌های ادبی این فصل:</h4>
+                    <div class="araye-example">
+                        <p><strong>تشبیه:</strong> مانند کردن یک چیز به چیز دیگر</p>
+                        <p><strong>استعاره:</strong> به کار بردن کلمه‌ای در غیر معنی اصلی به دلیل شباهت</p>
+                        <p><strong>مجاز:</strong> به کار بردن کلمه‌ای در غیر معنی اصلی به دلیل علاقه</p>
+                        <p><strong>کنایه:</strong> سخنی که معنی واضح و پنهان دارد</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>طراحی شده برای درس ادبیات فارسی پایه ششم دبستان - فصل آرایه‌های ادبی</p>
+            <p>© ۲۰۲۳ - بازی آموزشی تعاملی</p>
+        </footer>
+    </div>
+    
+    <div class="congratulations" id="congratulations">
+        <div class="congratulations-content">
+            <div class="fireworks">
+                <i class="fas fa-fireworks"></i>
+                <i class="fas fa-trophy"></i>
+                <i class="fas fa-fireworks"></i>
+            </div>
+            <h2>تبریک! شما برنده شدید!</h2>
+            <p>شما با موفقیت تمام کلمات مرتبط با آرایه‌های ادبی را پیدا کردید. حالا به خوبی با مفاهیم تشبیه، استعاره، مجاز و کنایه آشنا شده‌اید.</p>
+            <button class="btn btn-success" id="closeCongratsBtn">
+                <i class="fas fa-times"></i> بستن
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // داده‌های جدول کلمات متقاطع
+        const crosswordData = {
+            words: [
+                {
+                    word: "تشبیه",
+                    clue: "آوردن صفتی از مشبه‌به برای مشبه",
+                    direction: "horizontal",
+                    row: 2,
+                    col: 2,
+                    length: 5
+                },
+                {
+                    word: "استعاره",
+                    clue: "به کار بردن لفظی در غیر معنی اصلی خود به دلیل شباهت",
+                    direction: "horizontal",
+                    row: 4,
+                    col: 1,
+                    length: 6
+                },
+                {
+                    word: "مجاز",
+                    clue: "به کار بردن لفظی در غیر معنی اصلی خود به دلیل علاقه",
+                    direction: "horizontal",
+                    row: 6,
+                    col: 3,
+                    length: 4
+                },
+                {
+                    word: "کنایه",
+                    clue: "سخنی که دارای دو معنی قریب و بعید باشد",
+                    direction: "horizontal",
+                    row: 8,
+                    col: 2,
+                    length: 5
+                },
+                {
+                    word: "مشبه",
+                    clue: "در تشبیه، چیزی که به چیز دیگر مانند می‌شود",
+                    direction: "vertical",
+                    row: 1,
+                    col: 4,
+                    length: 4
+                },
+                {
+                    word: "مشبه‌به",
+                    clue: "در تشبیه، چیزی که مشبه به آن مانند می‌شود",
+                    direction: "vertical",
+                    row: 2,
+                    col: 6,
+                    length: 6
+                },
+                {
+                    word: "ادابه",
+                    clue: "در استعاره، کلمه‌ای که برای چیز دیگری به کار می‌رود",
+                    direction: "vertical",
+                    row: 3,
+                    col: 8,
+                    length: 5
+                },
+                {
+                    word: "مستعارله",
+                    clue: "در استعاره، چیزی که ادابه به جای آن به کار رفته",
+                    direction: "vertical",
+                    row: 4,
+                    col: 10,
+                    length: 8
+                }
+            ],
+            // تعریف خانه‌های مشکی (خالی)
+            blackCells: [
+                {row: 0, col: 0}, {row: 0, col: 9}, {row: 9, col: 0}, {row: 9, col: 9},
+                {row: 5, col: 0}, {row: 5, col: 9}, {row: 0, col: 5}, {row: 9, col: 5}
+            ]
+        };
+
+        // متغیرهای جهانی
+        let grid = [];
+        let hintsRemaining = 3;
+        let solvedWords = new Set();
+
+        // ایجاد جدول 10x10
+        function createCrosswordGrid() {
+            const gridContainer = document.getElementById('crosswordGrid');
+            gridContainer.innerHTML = '';
+            
+            // ایجاد آرایه دو بعدی برای ذخیره اطلاعات خانه‌ها
+            grid = Array(10).fill().map(() => Array(10).fill(null));
+            
+            // ایجاد خانه‌های جدول
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    // بررسی آیا این خانه مشکی است
+                    const isBlack = crosswordData.blackCells.some(blackCell => 
+                        blackCell.row === row && blackCell.col === col
+                    );
+                    
+                    if (isBlack) {
+                        cell.classList.add('black');
+                        grid[row][col] = { type: 'black', element: cell };
+                    } else {
+                        // بررسی آیا این خانه شروع یک کلمه است
+                        let wordNumber = null;
+                        crosswordData.words.forEach((word, index) => {
+                            if (word.row - 1 === row && word.col - 1 === col) {
+                                wordNumber = index + 1;
+                            }
+                        });
+                        
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.dataset.row = row;
+                        input.dataset.col = col;
+                        
+                        // اضافه کردن رویداد برای حرکت خودکار به خانه بعدی
+                        input.addEventListener('input', function(e) {
+                            if (this.value) {
+                                moveToNextCell(row, col);
+                            }
+                        });
+                        
+                        // اضافه کردن رویداد برای پشتیبانی از کلیدهای جهت‌دار
+                        input.addEventListener('keydown', function(e) {
+                            handleArrowKeys(e, row, col);
+                        });
+                        
+                        cell.appendChild(input);
+                        
+                        if (wordNumber) {
+                            const numberSpan = document.createElement('span');
+                            numberSpan.className = 'cell-number';
+                            numberSpan.textContent = wordNumber;
+                            cell.appendChild(numberSpan);
+                        }
+                        
+                        grid[row][col] = { 
+                            type: 'letter', 
+                            element: cell, 
+                            input: input, 
+                            correctLetter: '',
+                            wordNumbers: []
+                        };
+                    }
+                    
+                    gridContainer.appendChild(cell);
+                }
+            }
+            
+            // پر کردن اطلاعات کلمات در جدول
+            crosswordData.words.forEach((word, index) => {
+                const wordNumber = index + 1;
+                const letters = word.word.split('');
+                
+                for (let i = 0; i < word.length; i++) {
+                    let row, col;
+                    
+                    if (word.direction === 'horizontal') {
+                        row = word.row - 1;
+                        col = word.col - 1 + i;
+                    } else { // vertical
+                        row = word.row - 1 + i;
+                        col = word.col - 1;
+                    }
+                    
+                    if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                        grid[row][col].correctLetter = letters[i];
+                        if (!grid[row][col].wordNumbers.includes(wordNumber)) {
+                            grid[row][col].wordNumbers.push(wordNumber);
+                        }
+                    }
+                }
+            });
+        }
+
+        // حرکت خودکار به خانه بعدی پس از وارد کردن حرف
+        function moveToNextCell(row, col) {
+            // اول سعی می‌کنیم به خانه سمت راست برویم
+            if (col < 9 && grid[row][col+1] && grid[row][col+1].type === 'letter') {
+                grid[row][col+1].input.focus();
+                return;
+            }
+            
+            // اگر خانه سمت راست نبود، به خانه ردیف بعدی برویم
+            if (row < 9) {
+                for (let nextRow = row + 1; nextRow < 10; nextRow++) {
+                    for (let nextCol = 0; nextCol < 10; nextCol++) {
+                        if (grid[nextRow][nextCol] && grid[nextRow][nextCol].type === 'letter') {
+                            grid[nextRow][nextCol].input.focus();
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
+        // مدیریت کلیدهای جهت‌دار
+        function handleArrowKeys(e, row, col) {
+            let nextRow = row;
+            let nextCol = col;
+            
+            switch(e.key) {
+                case 'ArrowRight':
+                    nextCol = col + 1;
+                    break;
+                case 'ArrowLeft':
+                    nextCol = col - 1;
+                    break;
+                case 'ArrowDown':
+                    nextRow = row + 1;
+                    break;
+                case 'ArrowUp':
+                    nextRow = row - 1;
+                    break;
+                default:
+                    return;
+            }
+            
+            // بررسی مرزهای جدول و خانه‌های مشکی
+            if (nextRow >= 0 && nextRow < 10 && nextCol >= 0 && nextCol < 10) {
+                if (grid[nextRow][nextCol] && grid[nextRow][nextCol].type === 'letter') {
+                    grid[nextRow][nextCol].input.focus();
+                    e.preventDefault();
+                }
+            }
+        }
+
+        // بررسی پاسخ‌ها
+        function checkAnswers() {
+            let allCorrect = true;
+            
+            crosswordData.words.forEach((word, index) => {
+                let wordCorrect = true;
+                const letters = word.word.split('');
+                
+                for (let i = 0; i < word.length; i++) {
+                    let row, col;
+                    
+                    if (word.direction === 'horizontal') {
+                        row = word.row - 1;
+                        col = word.col - 1 + i;
+                    } else { // vertical
+                        row = word.row - 1 + i;
+                        col = word.col - 1;
+                    }
+                    
+                    if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                        const input = grid[row][col].input;
+                        const correctLetter = grid[row][col].correctLetter;
+                        
+                        if (input.value.toUpperCase() === correctLetter.toUpperCase()) {
+                            grid[row][col].element.classList.add('correct');
+                        } else {
+                            grid[row][col].element.classList.remove('correct');
+                            wordCorrect = false;
+                            allCorrect = false;
+                        }
+                    }
+                }
+                
+                if (wordCorrect) {
+                    solvedWords.add(word.word);
+                }
+            });
+            
+            if (allCorrect) {
+                setTimeout(showCongratulations, 500);
+            }
+            
+            return allCorrect;
+        }
+
+        // نمایش پیام تبریک
+        function showCongratulations() {
+            const congratsElement = document.getElementById('congratulations');
+            congratsElement.style.display = 'flex';
+        }
+
+        // دریافت راهنما
+        function provideHint() {
+            if (hintsRemaining <= 0) {
+                alert('راهنمای بیشتری ندارید!');
+                return;
+            }
+            
+            // پیدا کردن یک کلمه حل نشده
+            let unsolvedWords = [];
+            crosswordData.words.forEach(word => {
+                if (!solvedWords.has(word.word)) {
+                    unsolvedWords.push(word);
+                }
+            });
+            
+            if (unsolvedWords.length === 0) {
+                alert('تمام کلمات را حل کرده‌اید!');
+                return;
+            }
+            
+            // انتخاب یک کلمه تصادفی از کلمات حل نشده
+            const randomWord = unsolvedWords[Math.floor(Math.random() * unsolvedWords.length)];
+            const letters = randomWord.word.split('');
+            
+            // انتخاب یک حرف تصادفی از کلمه
+            const randomIndex = Math.floor(Math.random() * randomWord.length);
+            let row, col;
+            
+            if (randomWord.direction === 'horizontal') {
+                row = randomWord.row - 1;
+                col = randomWord.col - 1 + randomIndex;
+            } else { // vertical
+                row = randomWord.row - 1 + randomIndex;
+                col = randomWord.col - 1;
+            }
+            
+            if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                const input = grid[row][col].input;
+                const correctLetter = grid[row][col].correctLetter;
+                
+                input.value = correctLetter;
+                grid[row][col].element.classList.add('correct');
+                
+                // کاهش تعداد راهنماهای باقی‌مانده
+                hintsRemaining--;
+                document.getElementById('hintCounter').textContent = hintsRemaining;
+                
+                if (hintsRemaining === 0) {
+                    document.getElementById('hintBtn').disabled = true;
+                }
+                
+                // بررسی اگر کلمه کامل شد
+                checkWordComplete(randomWord);
+            }
+        }
+
+        // بررسی کامل شدن یک کلمه
+        function checkWordComplete(word) {
+            let complete = true;
+            const letters = word.word.split('');
+            
+            for (let i = 0; i < word.length; i++) {
+                let row, col;
+                
+                if (word.direction === 'horizontal') {
+                    row = word.row - 1;
+                    col = word.col - 1 + i;
+                } else { // vertical
+                    row = word.row - 1 + i;
+                    col = word.col - 1;
+                }
+                
+                if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                    const input = grid[row][col].input;
+                    const correctLetter = grid[row][col].correctLetter;
+                    
+                    if (input.value.toUpperCase() !== correctLetter.toUpperCase()) {
+                        complete = false;
+                        break;
+                    }
+                }
+            }
+            
+            if (complete) {
+                solvedWords.add(word.word);
+            }
+        }
+
+        // شروع مجدد بازی
+        function resetGame() {
+            // پاک کردن تمام ورودی‌ها
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                        grid[row][col].input.value = '';
+                        grid[row][col].element.classList.remove('correct');
+                    }
+                }
+            }
+            
+            // بازنشانی متغیرها
+            hintsRemaining = 3;
+            solvedWords.clear();
+            
+            // به‌روزرسانی شمارنده راهنما
+            document.getElementById('hintCounter').textContent = hintsRemaining;
+            document.getElementById('hintBtn').disabled = false;
+            
+            // مخفی کردن پیام تبریک
+            document.getElementById('congratulations').style.display = 'none';
+            
+            // فوکوس روی اولین خانه ورودی
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                        grid[row][col].input.focus();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // رویدادهای دکمه‌ها
+        document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+        
+        document.getElementById('hintBtn').addEventListener('click', provideHint);
+        
+        document.getElementById('resetBtn').addEventListener('click', resetGame);
+        
+        document.getElementById('closeCongratsBtn').addEventListener('click', function() {
+            document.getElementById('congratulations').style.display = 'none';
+        });
+
+        // راه�اندازی اولیه بازی
+        document.addEventListener('DOMContentLoaded', function() {
+            createCrosswordGrid();
+            
+            // اضافه کردن رویداد کلیک به راهنماها برای فوکوس روی کلمه مربوطه
+            document.querySelectorAll('.clue-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const word = this.dataset.word;
+                    const wordData = crosswordData.words.find(w => w.word === word);
+                    
+                    if (wordData) {
+                        const row = wordData.row - 1;
+                        const col = wordData.col - 1;
+                        
+                        if (grid[row] && grid[row][col] && grid[row][col].type === 'letter') {
+                            grid[row][col].input.focus();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
